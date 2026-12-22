@@ -17,7 +17,7 @@ Play game and share the results
 https://first-line-web.vercel.app/
 
 
-Results:
+Homework Results:
 FIRST LINE - REPORT
 
 Class code: HA8213
@@ -269,3 +269,65 @@ Then
 ip -brief address
 
 To make sure that IP 10.10.10.30 was setup up
+
+
+Homework Results:
+
+Windows Server (DC01)
+- Hostname: DC01
+- IP Address: 10.10.10.10
+- Domain: corp.lab
+- Active Directory Domain Services: Running
+- DNS Server: Running
+- OU: CorpUsers
+- Groups: Finance, IT, Sales, HR
+- Users: 10 accounts created and enabled
+
+Windows Client
+- IP Address: 10.10.10.20
+- DNS Server: 10.10.10.10
+- Domain: corp.lab
+- Domain Join: Successful
+- Domain User Login: Successful
+
+Ubuntu Linux Server
+- Internal Network IP: 10.10.10.30/24
+- NAT IP: 10.0.3.15/24
+- OpenSSH Server: Installed
+- SSH Socket: Active (listening)
+- SSH Port: 22
+
+Connectivity Tests
+- DNS Lookup: Successful
+- TCP Port 389: Successful
+- Ping from Ubuntu to DC01: Successful
+- Packet Loss: 0%
+
+Risk Register
+
+R1. Domain Controller Problem
+If DC01 stops working, users may not log in to the domain.
+
+Likelihood: 2/3  
+Impact: 3/3  
+Risk Score: 6
+
+Solution: Make backups and save snapshots.
+
+R2. Network Problem
+Wrong IP or DNS settings can cause connection problems.
+
+Likelihood: 2/3  
+Impact: 2/3  
+Risk Score: 4
+
+Solution: Check IP and DNS settings.
+
+R3. Administrator Permission Problem
+Users may change important settings by mistake.
+
+Likelihood: 2/3  
+Impact: 3/3  
+Risk Score: 6
+
+Solution: Use a normal user account for daily work.
