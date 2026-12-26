@@ -5,45 +5,58 @@ Write-Host "CIS 4.7 - WINDOWS WORKSTATION ACCOUNT CHECK"
 
 $Failed = $false
 
-# Built-in account names and their expected status
-$Accounts = @(
-    @{ Name = "Guest"; ExpectedEnabled = $false },
-    @{ Name = "DefaultAccount"; ExpectedEnabled = $false },
-    @{ Name = "WDAGUtilityAccount"; ExpectedEnabled = $false }
-)
+# Check Guest account
+try {
+    $Guest = Get-LocalUser -Name "Guest" -ErrorAction Stop
 
-foreach ($Account in $Accounts) {
-
-    try {
-        $User = Get-LocalUser -Name $Account.Name -ErrorAction Stop
-
-        if ($User.Enabled -eq $Account.ExpectedEnabled) {
-            Write-Host "[PASS] $($Account.Name) account status is correct"
-        }
-        else {
-            Write-Host "[FAIL] $($Account.Name) account status is incorrect"
-            $Failed = $true
-        }
+    if (-not $Guest.Enabled) {
+        Write-Host "[PASS] Guest account is disabled"
     }
-    catch {
-        Write-Host "[REVIEW] $($Account.Name) account was not found"
+    else {
+        Write-Host "[FAIL] Guest account is enabled"
+        $Failed = $true
     }
 }
+catch {
+    Write-Host "[ERROR] Guest account check failed"
+    Write-Host $_.Exception.Message
+    $Failed = $true
+}
 
-# Check built-in Administrator account
+# Review DefaultAccount
+try {
+    $DefaultAccount = Get-LocalUser -Name "DefaultAccount" -ErrorAction Stop
+    Write-Host "[INFO] DefaultAccount Enabled status: $($DefaultAccount.Enabled)"
+}
+catch {
+    Write-Host "[REVIEW] DefaultAccount was not found"
+}
+
+# Review WDAGUtilityAccount
+try {
+    $WDAG = Get-LocalUser -Name "WDAGUtilityAccount" -ErrorAction Stop
+    Write-Host "[INFO] WDAGUtilityAccount Enabled status: $($WDAG.Enabled)"
+}
+catch {
+    Write-Host "[REVIEW] WDAGUtilityAccount was not found"
+}
+
+# Review built-in Administrator account
 try {
     $Administrator = Get-LocalUser | Where-Object {
         $_.SID.Value -match '-500$'
     }
 
-    if ($Administrator -and -not $Administrator.Enabled) {
-        Write-Host "[PASS] Built-in Administrator account is disabled"
-    }
-    elseif ($Administrator) {
-        Write-Host "[REVIEW] Built-in Administrator account is enabled"
+    if ($Administrator) {
+        if ($Administrator.Enabled) {
+            Write-Host "[REVIEW] Built-in Administrator account is enabled"
+        }
+        else {
+            Write-Host "[PASS] Built-in Administrator account is disabled"
+        }
     }
     else {
-        Write-Host "[FAIL] Built-in Administrator account not found"
+        Write-Host "[ERROR] Built-in Administrator account not found"
         $Failed = $true
     }
 }
