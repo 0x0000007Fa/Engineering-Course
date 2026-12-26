@@ -1,35 +1,53 @@
 #!/bin/bash
 
-# CIS 4.4 - Linux Firewall Hardening
-# Purpose: Configure UFW firewall policies.
+# CIS 4.4 - Linux Server
+# Blue Team - Firewall Configuration
 
-set -e
+echo "CIS 4.4 - LINUX SERVER BLUE TEAM"
 
-echo "CIS 4.4 - LINUX FIREWALL HARDENING"
+# Set default firewall policies
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
 
-if [ "$EUID" -ne 0 ]; then
-    echo "ERROR: Run this script with sudo."
-    exit 1
+# Remove unrestricted SSH access rules
+sudo ufw --force delete allow 22/tcp 2>/dev/null || true
+sudo ufw --force delete allow 22 2>/dev/null || true
+sudo ufw --force delete allow OpenSSH 2>/dev/null || true
+
+# Allow SSH only from the lab subnet
+sudo ufw allow from 10.10.10.0/24 to any port 22 proto tcp
+
+# Enable firewall
+sudo ufw --force enable
+
+# Verify configuration
+FAILED=0
+
+if sudo ufw status | grep -q "Status: active"; then
+    echo "[PASS] UFW is active"
+else
+    echo "[FAIL] UFW is inactive"
+    FAILED=1
 fi
 
-if ! command -v ufw >/dev/null 2>&1; then
-    echo "ERROR: UFW is not installed."
-    exit 1
+if sudo ufw status verbose | grep -q "Default: deny (incoming)"; then
+    echo "[PASS] Incoming policy is DENY"
+else
+    echo "[FAIL] Incoming policy is incorrect"
+    FAILED=1
 fi
 
-ufw default deny incoming
-ufw default allow outgoing
+if sudo ufw status | grep -q "10.10.10.0/24"; then
+    echo "[PASS] SSH lab subnet rule exists"
+else
+    echo "[FAIL] SSH lab subnet rule missing"
+    FAILED=1
+fi
 
-ufw allow from 10.10.10.0/24 to any port 22 proto tcp
+if [ "$FAILED" -eq 0 ]; then
+    echo "FINAL RESULT: PASS"
+else
+    echo "FINAL RESULT: FAIL"
+fi
 
-ufw --force enable
-
-echo ""
-echo "Firewall configuration applied."
-
-ufw status verbose
-
-echo ""
-echo "Verify that SSH access is restricted to 10.10.10.0/24."
-echo "Review existing rules manually for broader SSH access."
-echo "HARDENING ACTION COMPLETED"
+exit "$FAILED"
