@@ -1,39 +1,41 @@
-# CIS 4.7 - Windows Workstation Account Security
-# Purpose: Review built-in local account status.
+# CIS 4.7 - Windows Workstation
+# Blue Team - Disable Guest Account
 
-Write-Host "CIS 4.7 - WINDOWS WORKSTATION ACCOUNT REVIEW"
+Write-Host "CIS 4.7 - WINDOWS WORKSTATION"
 
-$Accounts = Get-LocalUser
+try {
+    $Guest = Get-LocalUser | Where-Object {
+        $_.SID.Value -match '-501$'
+    }
 
-$BuiltInAccounts = @(
-    @{ Name = "Administrator"; SID = "-500$" },
-    @{ Name = "Guest"; SID = "-501$" },
-    @{ Name = "DefaultAccount"; SID = "-503$" },
-    @{ Name = "WDAGUtilityAccount"; SID = $null }
-)
-
-foreach ($AccountInfo in $BuiltInAccounts) {
-
-    if ($AccountInfo.SID) {
-        $Account = $Accounts | Where-Object {
-            $_.SID.Value -match $AccountInfo.SID
-        }
+    if ($Guest -and $Guest.Enabled) {
+        Disable-LocalUser -Name $Guest.Name -ErrorAction Stop
+        Write-Host "Guest Account: DISABLED"
+    }
+    elseif ($Guest) {
+        Write-Host "Guest Account: ALREADY DISABLED"
     }
     else {
-        $Account = $Accounts | Where-Object {
-            $_.Name -eq $AccountInfo.Name
-        }
+        Write-Host "Guest Account: NOT FOUND"
+        exit 1
     }
 
-    if ($Account -and -not $Account.Enabled) {
-        Write-Host "$($AccountInfo.Name): PASS - Disabled"
+    $GuestCheck = Get-LocalUser | Where-Object {
+        $_.SID.Value -match '-501$'
     }
-    elseif ($Account -and $Account.Enabled) {
-        Write-Host "$($AccountInfo.Name): REVIEW - Enabled"
+
+    if ($GuestCheck -and -not $GuestCheck.Enabled) {
+        Write-Host "Guest Account Verification: PASS"
     }
     else {
-        Write-Host "$($AccountInfo.Name): REVIEW - Not Found"
+        Write-Host "Guest Account Verification: FAIL"
+        exit 1
     }
+
+    Write-Host "`nFINAL RESULT: PASS"
 }
-
-Write-Host "`nACCOUNT REVIEW COMPLETED"
+catch {
+    Write-Host "ERROR"
+    Write-Host $_.Exception.Message
+    exit 1
+}
