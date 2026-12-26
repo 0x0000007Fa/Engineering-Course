@@ -8,6 +8,7 @@ $Failed = $false
 try {
     $Status = Get-MpComputerStatus -ErrorAction Stop
 
+    # Check Defender service
     if ($Status.AMServiceEnabled) {
         Write-Host "[PASS] Defender service is enabled"
     }
@@ -16,6 +17,7 @@ try {
         $Failed = $true
     }
 
+    # Check antivirus protection
     if ($Status.AntivirusEnabled) {
         Write-Host "[PASS] Antivirus protection is enabled"
     }
@@ -24,6 +26,7 @@ try {
         $Failed = $true
     }
 
+    # Check real-time protection
     if ($Status.RealTimeProtectionEnabled) {
         Write-Host "[PASS] Real-time protection is enabled"
     }
@@ -38,9 +41,12 @@ catch {
     exit 1
 }
 
+# Final result
 if (-not $Failed) {
     Write-Host "`nFINAL RESULT: PASS"
+    exit 0
 }
 else {
     Write-Host "`nFINAL RESULT: FAIL"
+    exit 1
 }
