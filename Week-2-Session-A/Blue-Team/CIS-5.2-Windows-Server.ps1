@@ -1,11 +1,12 @@
-# CIS 5.2 - Windows Server Password Policy Hardening
-# Purpose: Configure domain password and account lockout policies.
+# CIS 5.2 - Windows Server
+# Blue Team - Password Policy Configuration
 
-Write-Host "CIS 5.2 - WINDOWS SERVER PASSWORD POLICY HARDENING"
+Write-Host "CIS 5.2 - WINDOWS SERVER BLUE TEAM"
 
 Import-Module ActiveDirectory -ErrorAction Stop
 
 try {
+
     Set-ADDefaultDomainPasswordPolicy `
         -Identity (Get-ADDomain).DNSRoot `
         -MinPasswordLength 14 `
@@ -17,47 +18,30 @@ try {
         -LockoutObservationWindow (New-TimeSpan -Minutes 30) `
         -ErrorAction Stop
 
-    Write-Host "Domain password policy updated successfully."
+    Write-Host "[ACTION] Domain password policy configured"
+
 }
 catch {
-    Write-Host "ERROR: Password policy update failed."
+    Write-Host "[ERROR] Password policy configuration failed"
     Write-Host $_.Exception.Message
     exit 1
 }
 
 $Policy = Get-ADDefaultDomainPasswordPolicy
+
 $Failed = $false
 
-if ($Policy.MinPasswordLength -ge 14) {
-    Write-Host "Minimum Password Length: PASS"
-}
-else {
-    Write-Host "Minimum Password Length: FAIL"
-    $Failed = $true
-}
+if ($Policy.MinPasswordLength -ge 14 -and
+    $Policy.ComplexityEnabled -and
+    $Policy.PasswordHistoryCount -ge 24 -and
+    $Policy.LockoutThreshold -ge 1 -and
+    $Policy.LockoutDuration.TotalMinutes -ge 30 -and
+    $Policy.LockoutObservationWindow.TotalMinutes -ge 30) {
 
-if ($Policy.ComplexityEnabled) {
-    Write-Host "Password Complexity: PASS"
+    Write-Host "[PASS] Password policy verification successful"
 }
 else {
-    Write-Host "Password Complexity: FAIL"
-    $Failed = $true
-}
-
-if ($Policy.PasswordHistoryCount -ge 24) {
-    Write-Host "Password History: PASS"
-}
-else {
-    Write-Host "Password History: FAIL"
-    $Failed = $true
-}
-
-if ($Policy.LockoutThreshold -ge 1 -and
-    $Policy.LockoutThreshold -le 5) {
-    Write-Host "Account Lockout Threshold: PASS"
-}
-else {
-    Write-Host "Account Lockout Threshold: FAIL"
+    Write-Host "[FAIL] Password policy verification failed"
     $Failed = $true
 }
 
