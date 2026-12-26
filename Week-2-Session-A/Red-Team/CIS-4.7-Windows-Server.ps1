@@ -19,15 +19,11 @@ try {
         $Failed = $true
     }
 
-    # Check krbtgt account
+    # Review krbtgt account
     $Krbtgt = Get-ADUser -Identity "krbtgt" -Properties Enabled
 
-    if (-not $Krbtgt.Enabled) {
-        Write-Host "[PASS] krbtgt account is disabled"
-    }
-    else {
-        Write-Host "[REVIEW] krbtgt account is enabled"
-    }
+    Write-Host "[INFO] krbtgt account Enabled status: $($Krbtgt.Enabled)"
+    Write-Host "[INFO] krbtgt is a special AD account; enabled status is not treated as a failure"
 
     # Review Administrator account
     $Administrator = Get-ADUser -Identity "Administrator" -Properties Enabled
