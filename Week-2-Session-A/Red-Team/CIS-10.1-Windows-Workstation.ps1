@@ -1,38 +1,41 @@
-Write-Host "CIS 10.1 - WINDOWS WORKSTATION DEFENDER ASSESSMENT"
+# CIS 10.1 - Windows Workstation
+# Red Team - Microsoft Defender Security Assessment
+
+Write-Host "CIS 10.1 - WINDOWS WORKSTATION DEFENDER CHECK"
 
 $Failed = $false
 
 try {
-    $Defender = Get-MpComputerStatus -ErrorAction Stop
+    $Status = Get-MpComputerStatus -ErrorAction Stop
 
-    if ($Defender.AMServiceEnabled) {
-        Write-Host "Antimalware Service: PASS"
+    if ($Status.AMServiceEnabled) {
+        Write-Host "[PASS] Defender service is enabled"
     }
     else {
-        Write-Host "Antimalware Service: FAIL"
+        Write-Host "[FAIL] Defender service is disabled"
         $Failed = $true
     }
 
-    if ($Defender.AntivirusEnabled) {
-        Write-Host "Antivirus Protection: PASS"
+    if ($Status.AntivirusEnabled) {
+        Write-Host "[PASS] Antivirus protection is enabled"
     }
     else {
-        Write-Host "Antivirus Protection: FAIL"
+        Write-Host "[FAIL] Antivirus protection is disabled"
         $Failed = $true
     }
 
-    if ($Defender.RealTimeProtectionEnabled) {
-        Write-Host "Real-Time Protection: PASS"
+    if ($Status.RealTimeProtectionEnabled) {
+        Write-Host "[PASS] Real-time protection is enabled"
     }
     else {
-        Write-Host "Real-Time Protection: FAIL"
+        Write-Host "[FAIL] Real-time protection is disabled"
         $Failed = $true
     }
 }
 catch {
-    Write-Host "Defender Status Check: ERROR"
+    Write-Host "[ERROR] Defender status could not be retrieved"
     Write-Host $_.Exception.Message
-    $Failed = $true
+    exit 1
 }
 
 if (-not $Failed) {
