@@ -1,7 +1,7 @@
 # CIS 10.1 - Windows Workstation
-# Blue Team - Windows Defender Verification
+# Blue Team - Microsoft Defender Security Verification
 
-Write-Host "CIS 10.1 - WINDOWS WORKSTATION"
+Write-Host "CIS 10.1 - WINDOWS WORKSTATION BLUE TEAM"
 
 $Failed = $false
 
@@ -9,38 +9,38 @@ try {
     $Status = Get-MpComputerStatus -ErrorAction Stop
 
     if ($Status.AMServiceEnabled) {
-        Write-Host "Defender Service: PASS"
+        Write-Host "[PASS] Defender service is enabled"
     }
     else {
-        Write-Host "Defender Service: FAIL"
+        Write-Host "[FAIL] Defender service is disabled"
         $Failed = $true
     }
 
     if ($Status.AntivirusEnabled) {
-        Write-Host "Antivirus Protection: PASS"
+        Write-Host "[PASS] Antivirus protection is enabled"
     }
     else {
-        Write-Host "Antivirus Protection: FAIL"
+        Write-Host "[FAIL] Antivirus protection is disabled"
         $Failed = $true
     }
 
     if ($Status.RealTimeProtectionEnabled) {
-        Write-Host "Real-Time Protection: PASS"
+        Write-Host "[PASS] Real-time protection is enabled"
     }
     else {
-        Write-Host "Real-Time Protection: FAIL"
+        Write-Host "[FAIL] Real-time protection is disabled"
         $Failed = $true
-    }
-
-    if (-not $Failed) {
-        Write-Host "`nFINAL RESULT: PASS"
-    }
-    else {
-        Write-Host "`nFINAL RESULT: FAIL"
     }
 }
 catch {
-    Write-Host "ERROR"
+    Write-Host "[ERROR] Defender verification failed"
     Write-Host $_.Exception.Message
     exit 1
+}
+
+if (-not $Failed) {
+    Write-Host "`nFINAL RESULT: PASS"
+}
+else {
+    Write-Host "`nFINAL RESULT: FAIL"
 }
