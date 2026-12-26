@@ -1,65 +1,57 @@
-# CIS 7.3 - Windows Server Update Hardening
-# Purpose: Configure Windows Update service and automatic updates.
+# CIS 7.3 - Windows Server
+# Blue Team - Windows Update Configuration
 
-Write-Host "CIS 7.3 - WINDOWS SERVER UPDATE HARDENING"
+Write-Host "CIS 7.3 - WINDOWS SERVER BLUE TEAM"
 
 $Failed = $false
 
 try {
+
+    # Configure Windows Update service
     Set-Service -Name wuauserv -StartupType Automatic -ErrorAction Stop
-    Write-Host "Windows Update Startup Type: CONFIGURED"
-}
-catch {
-    Write-Host "ERROR: Could not configure Windows Update service."
-    Write-Host $_.Exception.Message
-    $Failed = $true
-}
 
-$AUKey = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU"
+    # Configure Automatic Updates
+    $Path = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU"
 
-try {
-    if (-not (Test-Path $AUKey)) {
-        New-Item -Path $AUKey -Force | Out-Null
+    if (-not (Test-Path $Path)) {
+        New-Item -Path $Path -Force | Out-Null
     }
 
     New-ItemProperty `
-        -Path $AUKey `
+        -Path $Path `
         -Name AUOptions `
         -Value 4 `
         -PropertyType DWord `
         -Force | Out-Null
 
-    Write-Host "Automatic Updates Configuration: CONFIGURED"
+    Write-Host "[ACTION] Windows Update configuration applied"
+
 }
 catch {
-    Write-Host "ERROR: Could not configure Automatic Updates."
+    Write-Host "[ERROR] Windows Update configuration failed"
     Write-Host $_.Exception.Message
-    $Failed = $true
+    exit 1
 }
 
+# Verify service configuration
 $Service = Get-CimInstance Win32_Service -Filter "Name='wuauserv'"
 
 if ($Service.StartMode -eq "Auto") {
-    Write-Host "Windows Update Startup Type: PASS"
+    Write-Host "[PASS] Windows Update service is Automatic"
 }
 else {
-    Write-Host "Windows Update Startup Type: FAIL"
+    Write-Host "[FAIL] Windows Update service configuration incorrect"
     $Failed = $true
 }
 
-if (Test-Path $AUKey) {
-    $AUOptions = (Get-ItemProperty -Path $AUKey).AUOptions
+# Verify registry configuration
+$AUOptions = (Get-ItemProperty -Path $Path -Name AUOptions).AUOptions
 
-    if ($AUOptions -eq 4) {
-        Write-Host "Automatic Updates Configuration: PASS"
-    }
-    else {
-        Write-Host "Automatic Updates Configuration: FAIL"
-        $Failed = $true
-    }
+if ($AUOptions -eq 4) {
+    Write-Host "[PASS] Automatic Updates configured"
 }
 else {
-    Write-Host "Automatic Updates Configuration: FAIL"
+    Write-Host "[FAIL] Automatic Updates configuration incorrect"
     $Failed = $true
 }
 
