@@ -1,33 +1,34 @@
-Write-Host "CIS 4.5 - WINDOWS WORKSTATION ASSESSMENT"
+# CIS 4.5 - Windows Workstation
+# Red Team - Firewall Security Assessment
+
+Write-Host "CIS 4.5 - WINDOWS WORKSTATION FIREWALL CHECK"
 
 $Profiles = Get-NetFirewallProfile -PolicyStore ActiveStore
 $Failed = $false
 
 foreach ($Profile in $Profiles) {
 
-    Write-Host "`nChecking $($Profile.Name) Profile"
-
-    if ($Profile.Enabled -eq $true) {
-        Write-Host "Firewall Enabled: PASS"
+    if ($Profile.Enabled) {
+        Write-Host "[PASS] $($Profile.Name) Firewall is enabled"
     }
     else {
-        Write-Host "Firewall Enabled: FAIL"
+        Write-Host "[FAIL] $($Profile.Name) Firewall is disabled"
         $Failed = $true
     }
 
     if ($Profile.DefaultInboundAction.ToString() -eq "Block") {
-        Write-Host "Default Inbound Action: PASS"
+        Write-Host "[PASS] $($Profile.Name) Inbound traffic is blocked"
     }
     else {
-        Write-Host "Default Inbound Action: FAIL"
+        Write-Host "[FAIL] $($Profile.Name) Inbound traffic is not blocked"
         $Failed = $true
     }
 
-    if ($Profile.LogBlocked -eq $true) {
-        Write-Host "Blocked Traffic Logging: PASS"
+    if ($Profile.LogBlocked) {
+        Write-Host "[PASS] $($Profile.Name) Blocked traffic logging is enabled"
     }
     else {
-        Write-Host "Blocked Traffic Logging: FAIL"
+        Write-Host "[FAIL] $($Profile.Name) Blocked traffic logging is disabled"
         $Failed = $true
     }
 }
