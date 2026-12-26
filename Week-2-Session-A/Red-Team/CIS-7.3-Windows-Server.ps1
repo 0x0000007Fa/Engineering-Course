@@ -1,32 +1,37 @@
-Write-Host "CIS 7.3 - WINDOWS SERVER UPDATE ASSESSMENT"
+# CIS 7.3 - Windows Server
+# Red Team - Windows Update Assessment
+
+Write-Host "CIS 7.3 - WINDOWS SERVER UPDATE CHECK"
 
 $Failed = $false
 
+# Check Windows Update service
 $Service = Get-CimInstance Win32_Service -Filter "Name='wuauserv'"
 
 if ($Service.StartMode -eq "Auto") {
-    Write-Host "Windows Update Startup Type: PASS"
+    Write-Host "[PASS] Windows Update service startup is Automatic"
 }
 else {
-    Write-Host "Windows Update Startup Type: FAIL"
+    Write-Host "[FAIL] Windows Update service startup: $($Service.StartMode)"
     $Failed = $true
 }
 
-$AUKey = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU"
+# Check Automatic Updates configuration
+$Path = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU"
 
-if (Test-Path $AUKey) {
-    $AUOptions = (Get-ItemProperty -Path $AUKey).AUOptions
+try {
+    $AUOptions = (Get-ItemProperty -Path $Path -Name AUOptions -ErrorAction Stop).AUOptions
 
     if ($AUOptions -eq 4) {
-        Write-Host "Automatic Updates Configuration: PASS"
+        Write-Host "[PASS] Automatic Updates option is 4"
     }
     else {
-        Write-Host "Automatic Updates Configuration: FAIL"
+        Write-Host "[FAIL] Automatic Updates option: $AUOptions"
         $Failed = $true
     }
 }
-else {
-    Write-Host "Automatic Updates Configuration: FAIL"
+catch {
+    Write-Host "[FAIL] AUOptions registry value not found"
     $Failed = $true
 }
 
