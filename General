@@ -331,3 +331,76 @@ Impact: 3/3
 Risk Score: 6
 
 Solution: Use a normal user account for daily work.
+
+Week 2 Session A
+
+Summary of the lesson:
+
+1. Framework type ISO, NIST CSF, CIS Controls and alignement with Engineering 
+2. Hardening of the assets https://www.cisecurity.org/cis-benchmarks , https://www.bsi.bund.de/EN/Service-Navi/Publikationen/Studien/SiSyPHuS_Win10/AP11/SiSyPHuS_AP11_node.html
+3. Functions of NIST CSF ( Govern, Idnetify, Protect, Detect, respond, recover )
+4. Difference between Frameworks and CIS bencmark
+5. Controls kind - Prevent/Prevnetive, Detect/Detective, Correctiove/repair
+6. Attack stages Mitre and general ( Recon, Initial Access, Presistance, Privilege Escalation, Lateral Movement, Exfiltration )
+7. AI powered systems hardening layers ( Idnetities [Users, Agents], Data, Infrastructure, LLM )
+
+
+Homework:
+Red team (  Breaker team )
+Write script for powershell ( Windows Server, Workstation ) and bash ( Linux ) .
+Script just need to asses machine to see if control existing or not . If control existing it should print PASS , if not it should print FAIL
+1. Cover CIS control 4.4 ( Widnows Server and Lab-Server ) , 
+2. Cover CIS control 4.5 ( Windows workstation ),
+3. Cover CIS control 4.7 ( Widnows Server and Widnows workstation ),
+4. Cover CIS control 5.2 ( Widnows Server )
+5. Cover CIS control 7.3 ( Windows Server )
+6. Cover CIS control 10.1 ( Windows Workstation )
+
+Blue team ( Hardening team )
+Cover controls via powershell or manual way ( windows server, windows workstation ) and bash or manual way ( Linux )
+1. Cover CIS control 4.4 ( Widnows Server and Lab-Server ) , 
+2. Cover CIS control 4.5 ( Windows workstation ),
+3. Cover CIS control 4.7 ( Widnows Server and Widnows workstation ),
+4. Cover CIS control 5.2 ( Widnows Server )
+5. Cover CIS control 7.3 ( Windows Server )
+6. Cover CIS control 10.1 ( Windows Workstation )
+
+Rule of engagement:
+Breaker is providing their scripts to hardening team and each team member is running their own script inside virutalbox assets
+Hardening team after each harden action can use their own software to test the implementation .
+
+
+Homework:
+
+Red Team — Security Assessment
+
+I created PowerShell and Bash scripts to check security settings. Scripts display PASS or FAIL.
+
+| CIS Control | Machine             | Result |
+| ----------- | ------------------- | ------ |
+| 4.4         | Windows Server      | PASS   |
+| 4.4         | Linux Server        | PASS   |
+| 4.5         | Windows Workstation | PASS   |
+| 4.7         | Windows Server      | PASS   |
+| 4.7         | Windows Workstation | PASS   |
+| 5.2         | Windows Server      | PASS   |
+| 7.3         | Windows Server      | PASS   |
+| 10.1        | Windows Workstation | PASS   |
+
+Blue Team — Hardening
+
+- CIS 4.4 — Windows Server:** Enabled Firewall and blocked incoming traffic by default.
+- CIS 4.4 — Linux:** Enabled UFW and restricted SSH access to the internal network.
+- CIS 4.5 — Workstation:** Enabled firewall logging and checked inbound traffic rules.
+- CIS 4.7 — Windows:** Checked built-in accounts and confirmed disabled accounts.
+- CIS 5.2 — Server:** Set minimum password length to 14 and configured password and account lockout policies.
+- CIS 7.3 — Server:** Configured Windows Update service and automatic updates.
+- CIS 10.1 — Workstation:** Verified Microsoft Defender and real-time protection.
+
+Rule of Engagement
+
+- The Red Team provides its security assessment scripts to the Blue Team.
+- Each team member runs the scripts inside their own VirtualBox machines.
+- The Blue Team performs hardening actions on the assigned machines.
+- After each hardening action, the Blue Team verifies the implementation using its own tools.
+- The goal is to test and improve the security of the lab machines.
