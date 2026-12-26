@@ -31,12 +31,12 @@ else
     FAILED=1
 fi
 
-# Check SSH access restricted to lab subnet
-SSH_RULES=$(sudo ufw status | grep -E '22/tcp|OpenSSH')
+# Check SSH access restriction
+SSH_RULES=$(sudo ufw status)
 
-if echo "$SSH_RULES" | grep -q "10.10.10.0/24" &&
-   ! echo "$SSH_RULES" | grep -q "Anywhere"; then
-    echo "[PASS] SSH access is restricted to 10.10.10.0/24"
+if echo "$SSH_RULES" | grep -E '22/tcp|OpenSSH' | grep -q "10.10.10.0/24" &&
+   ! echo "$SSH_RULES" | grep -E '22/tcp|OpenSSH' | grep -q "Anywhere"; then
+    echo "[PASS] SSH access is restricted to lab subnet"
 else
     echo "[FAIL] SSH access is not properly restricted"
     FAILED=1
