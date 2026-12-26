@@ -3,45 +3,54 @@
 
 Write-Host "CIS 4.7 - WINDOWS SERVER SECURITY CHECK"
 
-Import-Module ActiveDirectory -ErrorAction Stop
+try {
+    Import-Module ActiveDirectory -ErrorAction Stop
 
-$Failed = $false
+    $Failed = $false
 
-# Check Guest account
-$Guest = Get-ADUser -Identity "Guest" -Properties Enabled
+    # Check Guest account
+    $Guest = Get-ADUser -Identity "Guest" -Properties Enabled
 
-if (-not $Guest.Enabled) {
-    Write-Host "[PASS] Guest account is disabled"
+    if (-not $Guest.Enabled) {
+        Write-Host "[PASS] Guest account is disabled"
+    }
+    else {
+        Write-Host "[FAIL] Guest account is enabled"
+        $Failed = $true
+    }
+
+    # Check krbtgt account
+    $Krbtgt = Get-ADUser -Identity "krbtgt" -Properties Enabled
+
+    if (-not $Krbtgt.Enabled) {
+        Write-Host "[PASS] krbtgt account is disabled"
+    }
+    else {
+        Write-Host "[REVIEW] krbtgt account is enabled"
+    }
+
+    # Review Administrator account
+    $Administrator = Get-ADUser -Identity "Administrator" -Properties Enabled
+
+    if ($Administrator.Enabled) {
+        Write-Host "[REVIEW] Administrator account is enabled"
+    }
+    else {
+        Write-Host "[INFO] Administrator account is disabled"
+    }
+
+    # Final result
+    if (-not $Failed) {
+        Write-Host "`nFINAL RESULT: PASS"
+        exit 0
+    }
+    else {
+        Write-Host "`nFINAL RESULT: FAIL"
+        exit 1
+    }
 }
-else {
-    Write-Host "[FAIL] Guest account is enabled"
-    $Failed = $true
-}
-
-# Check krbtgt account
-$Krbtgt = Get-ADUser -Identity "krbtgt" -Properties Enabled
-
-if (-not $Krbtgt.Enabled) {
-    Write-Host "[PASS] krbtgt account is disabled"
-}
-else {
-    Write-Host "[REVIEW] krbtgt account is enabled"
-}
-
-# Administrator account review
-$Administrator = Get-ADUser -Identity "Administrator" -Properties Enabled
-
-if ($Administrator.Enabled) {
-    Write-Host "[REVIEW] Administrator account is enabled"
-}
-else {
-    Write-Host "[INFO] Administrator account is disabled"
-}
-
-# Final result
-if (-not $Failed) {
-    Write-Host "`nFINAL RESULT: PASS"
-}
-else {
-    Write-Host "`nFINAL RESULT: FAIL"
+catch {
+    Write-Host "[ERROR] Active Directory account check failed"
+    Write-Host $_.Exception.Message
+    exit 1
 }
