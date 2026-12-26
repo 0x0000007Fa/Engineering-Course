@@ -15,7 +15,6 @@ if ($Profiles.Count -ne 3) {
 # Check each firewall profile
 foreach ($Profile in $Profiles) {
 
-    # Check firewall status
     if ($Profile.Enabled -eq $true) {
         Write-Host "[PASS] $($Profile.Name) Firewall is enabled"
     }
@@ -24,7 +23,6 @@ foreach ($Profile in $Profiles) {
         $Failed = $true
     }
 
-    # Check inbound traffic policy
     if ($Profile.DefaultInboundAction.ToString() -eq "Block") {
         Write-Host "[PASS] $($Profile.Name) Inbound traffic is blocked"
     }
@@ -33,7 +31,6 @@ foreach ($Profile in $Profiles) {
         $Failed = $true
     }
 
-    # Check outbound traffic policy
     if ($Profile.DefaultOutboundAction.ToString() -eq "Allow") {
         Write-Host "[PASS] $($Profile.Name) Outbound traffic is allowed"
     }
