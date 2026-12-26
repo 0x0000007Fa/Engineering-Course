@@ -1,26 +1,53 @@
 # CIS 4.4 - Windows Server
-# Red Team - Firewall Security Assessment
+# Blue Team - Firewall Configuration
 
-Write-Host "CIS 4.4 - WINDOWS SERVER FIREWALL CHECK"
+Write-Host "CIS 4.4 - WINDOWS SERVER BLUE TEAM"
 
-$Profiles = Get-NetFirewallProfile -PolicyStore ActiveStore
+$Profiles = @("Domain", "Private", "Public")
+
+try {
+    Set-NetFirewallProfile `
+        -Profile $Profiles `
+        -Enabled True `
+        -DefaultInboundAction Block `
+        -DefaultOutboundAction Allow `
+        -ErrorAction Stop
+
+    Write-Host "[ACTION] Firewall configuration applied"
+}
+catch {
+    Write-Host "[ERROR] Firewall configuration failed"
+    Write-Host $_.Exception.Message
+    exit 1
+}
+
 $Failed = $false
 
-foreach ($Profile in $Profiles) {
+$CurrentProfiles = Get-NetFirewallProfile -PolicyStore ActiveStore
 
-    if ($Profile.Enabled -eq $true) {
-        Write-Host "[PASS] $($Profile.Name) Firewall is enabled"
+foreach ($Profile in $CurrentProfiles) {
+
+    if ($Profile.Enabled) {
+        Write-Host "[PASS] $($Profile.Name) Firewall enabled"
     }
     else {
-        Write-Host "[FAIL] $($Profile.Name) Firewall is disabled"
+        Write-Host "[FAIL] $($Profile.Name) Firewall disabled"
         $Failed = $true
     }
 
     if ($Profile.DefaultInboundAction.ToString() -eq "Block") {
-        Write-Host "[PASS] $($Profile.Name) Inbound traffic is blocked"
+        Write-Host "[PASS] $($Profile.Name) Inbound Block"
     }
     else {
-        Write-Host "[FAIL] $($Profile.Name) Inbound traffic is not blocked"
+        Write-Host "[FAIL] $($Profile.Name) Inbound policy incorrect"
+        $Failed = $true
+    }
+
+    if ($Profile.DefaultOutboundAction.ToString() -eq "Allow") {
+        Write-Host "[PASS] $($Profile.Name) Outbound Allow"
+    }
+    else {
+        Write-Host "[FAIL] $($Profile.Name) Outbound policy incorrect"
         $Failed = $true
     }
 }
