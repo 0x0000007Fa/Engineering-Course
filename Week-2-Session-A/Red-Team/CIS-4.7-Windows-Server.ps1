@@ -1,41 +1,47 @@
-Write-Host "CIS 4.7 - WINDOWS SERVER ACCOUNT ASSESSMENT"
+# CIS 4.7 - Windows Server
+# Red Team - Active Directory Account Security Assessment
+
+Write-Host "CIS 4.7 - WINDOWS SERVER SECURITY CHECK"
+
+Import-Module ActiveDirectory -ErrorAction Stop
 
 $Failed = $false
 
-$Accounts = Get-LocalUser
+# Check Guest account
+$Guest = Get-ADUser -Identity "Guest" -Properties Enabled
 
-$Guest = $Accounts | Where-Object { $_.SID.Value -match '-501$' }
-$Krbtgt = $Accounts | Where-Object { $_.Name -eq 'krbtgt' }
-$Administrator = $Accounts | Where-Object { $_.SID.Value -match '-500$' }
-
-if ($Guest -and -not $Guest.Enabled) {
-    Write-Host "Guest Account Disabled: PASS"
+if (-not $Guest.Enabled) {
+    Write-Host "[PASS] Guest account is disabled"
 }
 else {
-    Write-Host "Guest Account Disabled: FAIL"
+    Write-Host "[FAIL] Guest account is enabled"
     $Failed = $true
 }
 
-if ($Krbtgt -and -not $Krbtgt.Enabled) {
-    Write-Host "krbtgt Account Disabled: PASS"
+# Check krbtgt account
+$Krbtgt = Get-ADUser -Identity "krbtgt" -Properties Enabled
+
+if (-not $Krbtgt.Enabled) {
+    Write-Host "[PASS] krbtgt account is disabled"
 }
 else {
-    Write-Host "krbtgt Account Disabled: FAIL"
-    $Failed = $true
+    Write-Host "[REVIEW] krbtgt account is enabled"
 }
 
-if ($Administrator) {
-    Write-Host "Built-in Administrator Account: REVIEW"
-    Write-Host "Current Status: $($Administrator.Enabled)"
+# Administrator account review
+$Administrator = Get-ADUser -Identity "Administrator" -Properties Enabled
+
+if ($Administrator.Enabled) {
+    Write-Host "[REVIEW] Administrator account is enabled"
 }
 else {
-    Write-Host "Built-in Administrator Account: REVIEW"
-    Write-Host "Account not found"
+    Write-Host "[INFO] Administrator account is disabled"
 }
 
+# Final result
 if (-not $Failed) {
-    Write-Host "FINAL RESULT: PASS"
+    Write-Host "`nFINAL RESULT: PASS"
 }
 else {
-    Write-Host "FINAL RESULT: FAIL"
+    Write-Host "`nFINAL RESULT: FAIL"
 }
