@@ -1,41 +1,41 @@
-# CIS 4.7 - Windows Server Account Security
-# Purpose: Verify built-in account security status.
+# CIS 4.7 - Windows Server
+# Blue Team - Disable Guest Account
 
-Write-Host "CIS 4.7 - WINDOWS SERVER ACCOUNT HARDENING REVIEW"
+Write-Host "CIS 4.7 - WINDOWS SERVER"
 
-$Accounts = Get-LocalUser
-$Failed = $false
+try {
+    $Guest = Get-LocalUser | Where-Object {
+        $_.SID.Value -match '-501$'
+    }
 
-$Guest = $Accounts | Where-Object { $_.SID.Value -match '-501$' }
-$Krbtgt = $Accounts | Where-Object { $_.Name -eq 'krbtgt' }
-$Administrator = $Accounts | Where-Object { $_.SID.Value -match '-500$' }
+    if ($Guest -and $Guest.Enabled) {
+        Disable-LocalUser -Name $Guest.Name -ErrorAction Stop
+        Write-Host "Guest Account: DISABLED"
+    }
+    elseif ($Guest) {
+        Write-Host "Guest Account: ALREADY DISABLED"
+    }
+    else {
+        Write-Host "Guest Account: NOT FOUND"
+        exit 1
+    }
 
-if ($Guest -and -not $Guest.Enabled) {
-    Write-Host "Guest Account: PASS - Disabled"
-}
-else {
-    Write-Host "Guest Account: FAIL - Review required"
-    $Failed = $true
-}
+    $GuestCheck = Get-LocalUser | Where-Object {
+        $_.SID.Value -match '-501$'
+    }
 
-if ($Krbtgt -and -not $Krbtgt.Enabled) {
-    Write-Host "krbtgt Account: PASS - Disabled"
-}
-else {
-    Write-Host "krbtgt Account: REVIEW - Check domain account status"
-}
+    if ($GuestCheck -and -not $GuestCheck.Enabled) {
+        Write-Host "Guest Account Verification: PASS"
+    }
+    else {
+        Write-Host "Guest Account Verification: FAIL"
+        exit 1
+    }
 
-if ($Administrator) {
-    Write-Host "Administrator Account: REVIEW"
-    Write-Host "Current Enabled Status: $($Administrator.Enabled)"
-}
-else {
-    Write-Host "Administrator Account: REVIEW - Not found"
-}
-
-if (-not $Failed) {
     Write-Host "`nFINAL RESULT: PASS"
 }
-else {
-    Write-Host "`nFINAL RESULT: FAIL"
+catch {
+    Write-Host "ERROR"
+    Write-Host $_.Exception.Message
+    exit 1
 }
