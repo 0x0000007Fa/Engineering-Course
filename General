@@ -389,13 +389,13 @@ I created PowerShell and Bash scripts to check security settings. Scripts displa
 
 Blue Team — Hardening
 
-- CIS 4.4 — Windows Server:** Enabled Firewall and blocked incoming traffic by default.
-- CIS 4.4 — Linux:** Enabled UFW and restricted SSH access to the internal network.
-- CIS 4.5 — Workstation:** Enabled firewall logging and checked inbound traffic rules.
-- CIS 4.7 — Windows:** Checked built-in accounts and confirmed disabled accounts.
-- CIS 5.2 — Server:** Set minimum password length to 14 and configured password and account lockout policies.
-- CIS 7.3 — Server:** Configured Windows Update service and automatic updates.
-- CIS 10.1 — Workstation:** Verified Microsoft Defender and real-time protection.
+- CIS 4.4 — Windows Server: Enabled Firewall and blocked incoming traffic by default.
+- CIS 4.4 — Linux: Enabled UFW and restricted SSH access to the internal network.
+- CIS 4.5 — Workstation: Enabled firewall logging and checked inbound traffic rules.
+- CIS 4.7 — Windows: Checked built-in accounts and confirmed disabled accounts.
+- CIS 5.2 — Server: Set minimum password length to 14 and configured password and account lockout policies.
+- CIS 7.3 — Server: Configured Windows Update service and automatic updates.
+- CIS 10.1 — Workstation: Verified Microsoft Defender and real-time protection.
 
 Rule of Engagement
 
