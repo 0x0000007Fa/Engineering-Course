@@ -1,41 +1,40 @@
 # CIS 4.7 - Windows Server
-# Blue Team - Disable Guest Account
+# Blue Team - Active Directory Guest Account Security
 
-Write-Host "CIS 4.7 - WINDOWS SERVER"
+Write-Host "CIS 4.7 - WINDOWS SERVER BLUE TEAM"
+
+Import-Module ActiveDirectory -ErrorAction Stop
 
 try {
-    $Guest = Get-LocalUser | Where-Object {
-        $_.SID.Value -match '-501$'
-    }
 
-    if ($Guest -and $Guest.Enabled) {
-        Disable-LocalUser -Name $Guest.Name -ErrorAction Stop
-        Write-Host "Guest Account: DISABLED"
-    }
-    elseif ($Guest) {
-        Write-Host "Guest Account: ALREADY DISABLED"
+    # Find the built-in Guest account
+    $Guest = Get-ADUser -Identity "Guest" -Properties Enabled
+
+    # Disable Guest account if enabled
+    if ($Guest.Enabled) {
+        Disable-ADAccount -Identity $Guest.DistinguishedName -ErrorAction Stop
+        Write-Host "[ACTION] Guest account disabled"
     }
     else {
-        Write-Host "Guest Account: NOT FOUND"
+        Write-Host "[INFO] Guest account already disabled"
+    }
+
+    # Verify Guest account status
+    $GuestCheck = Get-ADUser -Identity "Guest" -Properties Enabled
+
+    if (-not $GuestCheck.Enabled) {
+        Write-Host "[PASS] Guest account is disabled"
+        Write-Host "FINAL RESULT: PASS"
+    }
+    else {
+        Write-Host "[FAIL] Guest account is still enabled"
+        Write-Host "FINAL RESULT: FAIL"
         exit 1
     }
 
-    $GuestCheck = Get-LocalUser | Where-Object {
-        $_.SID.Value -match '-501$'
-    }
-
-    if ($GuestCheck -and -not $GuestCheck.Enabled) {
-        Write-Host "Guest Account Verification: PASS"
-    }
-    else {
-        Write-Host "Guest Account Verification: FAIL"
-        exit 1
-    }
-
-    Write-Host "`nFINAL RESULT: PASS"
 }
 catch {
-    Write-Host "ERROR"
+    Write-Host "[ERROR] Account configuration failed"
     Write-Host $_.Exception.Message
     exit 1
 }
