@@ -1,22 +1,22 @@
-# CIS 10.1 - Windows Workstation Defender Verification
-# Purpose: Verify Microsoft Defender protection status.
+# CIS 10.1 - Windows Workstation
+# Blue Team - Windows Defender Verification
 
-Write-Host "CIS 10.1 - WINDOWS WORKSTATION DEFENDER VERIFICATION"
+Write-Host "CIS 10.1 - WINDOWS WORKSTATION"
 
 $Failed = $false
 
 try {
-    $Defender = Get-MpComputerStatus -ErrorAction Stop
+    $Status = Get-MpComputerStatus -ErrorAction Stop
 
-    if ($Defender.AMServiceEnabled) {
-        Write-Host "Antimalware Service: PASS"
+    if ($Status.AMServiceEnabled) {
+        Write-Host "Defender Service: PASS"
     }
     else {
-        Write-Host "Antimalware Service: FAIL"
+        Write-Host "Defender Service: FAIL"
         $Failed = $true
     }
 
-    if ($Defender.AntivirusEnabled) {
+    if ($Status.AntivirusEnabled) {
         Write-Host "Antivirus Protection: PASS"
     }
     else {
@@ -24,23 +24,23 @@ try {
         $Failed = $true
     }
 
-    if ($Defender.RealTimeProtectionEnabled) {
+    if ($Status.RealTimeProtectionEnabled) {
         Write-Host "Real-Time Protection: PASS"
     }
     else {
         Write-Host "Real-Time Protection: FAIL"
         $Failed = $true
     }
+
+    if (-not $Failed) {
+        Write-Host "`nFINAL RESULT: PASS"
+    }
+    else {
+        Write-Host "`nFINAL RESULT: FAIL"
+    }
 }
 catch {
-    Write-Host "ERROR: Unable to retrieve Defender status."
+    Write-Host "ERROR"
     Write-Host $_.Exception.Message
-    $Failed = $true
-}
-
-if (-not $Failed) {
-    Write-Host "`nFINAL RESULT: PASS"
-}
-else {
-    Write-Host "`nFINAL RESULT: FAIL"
+    exit 1
 }
