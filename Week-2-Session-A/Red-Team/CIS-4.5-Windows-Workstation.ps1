@@ -3,12 +3,20 @@
 
 Write-Host "CIS 4.5 - WINDOWS WORKSTATION FIREWALL CHECK"
 
-$Profiles = Get-NetFirewallProfile -PolicyStore ActiveStore
+$Profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore)
 $Failed = $false
 
+# Check number of firewall profiles
+if ($Profiles.Count -ne 3) {
+    Write-Host "[FAIL] Expected 3 Firewall profiles"
+    $Failed = $true
+}
+
+# Check each firewall profile
 foreach ($Profile in $Profiles) {
 
-    if ($Profile.Enabled) {
+    # Check firewall status
+    if ($Profile.Enabled -eq $true) {
         Write-Host "[PASS] $($Profile.Name) Firewall is enabled"
     }
     else {
@@ -16,6 +24,7 @@ foreach ($Profile in $Profiles) {
         $Failed = $true
     }
 
+    # Check inbound traffic policy
     if ($Profile.DefaultInboundAction.ToString() -eq "Block") {
         Write-Host "[PASS] $($Profile.Name) Inbound traffic is blocked"
     }
@@ -24,7 +33,8 @@ foreach ($Profile in $Profiles) {
         $Failed = $true
     }
 
-    if ($Profile.LogBlocked) {
+    # Check blocked traffic logging
+    if ($Profile.LogBlocked -eq $true) {
         Write-Host "[PASS] $($Profile.Name) Blocked traffic logging is enabled"
     }
     else {
@@ -33,9 +43,12 @@ foreach ($Profile in $Profiles) {
     }
 }
 
+# Final result
 if (-not $Failed) {
     Write-Host "`nFINAL RESULT: PASS"
+    exit 0
 }
 else {
     Write-Host "`nFINAL RESULT: FAIL"
+    exit 1
 }
