@@ -404,3 +404,25 @@ Rule of Engagement
 - The Blue Team performs hardening actions on the assigned machines.
 - After each hardening action, the Blue Team verifies the implementation using its own tools.
 - The goal is to test and improve the security of the lab machines.
+
+
+Week 2 Session B:
+
+Summary of the lesson:
+1. Maturing and implementing  week 1 Session A finding into technology stack
+2. How Vulnberabity assesment work from discovery till asssesment and search . Assesment of priority . And correct calculation of finding . ( Components explanations of scoring )
+3. Setup of ssh key and integration with version control protocol .  Git pull, git add, git commit, git push ( Working from terminal environment )
+4. AI systems setup advantage and disadvanatge from the perspective ofcybersecurity  engineering . AI router, shadow AI, point of failure in firewalls and the way of controls
+5. DC/Linux/Windows full hardening  implementation on flow [ Framework, OS(Usersapce and kernel), CMDLETS, Execution restrictions ]
+6. Red and blue team demo action . Attack and defense micromanagement .
+7. Implementation architecture of CONTROL  checking and hardening in an example of small built-in lab 
+
+
+Homework:
+
+1. Based on hardening generate hardening(risk)  register with the mitigation . As output format use CSV . After the list will be generated push it to your github .
+Example Risk description COLUMNS > Control type ( CIS ) COLUMN > Has the test failed ( TRUE OR FALSE ) COLUMN > Risk Resolvment Direction ( Reduce, Transfer, Avoid, Accept)  COLUMN  > Evidence of the output 
+2. Push your lessons takeaway to github
+
+Rule of engagement:
+During working with takeaway  and homework csv push ( upload ) to version control ( github ) , use only git from terminal component .
